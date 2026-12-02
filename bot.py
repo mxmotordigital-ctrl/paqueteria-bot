@@ -217,6 +217,7 @@ def public_data_for_model(full_data):
         ],
         "administradores": full_data.get("administradores", []),
         "estados_posibles": full_data.get("estados_posibles", []),
+        "estados_posibles_cliente": full_data.get("estados_posibles_cliente", []),
         "instrucciones": full_data.get("instrucciones", ""),
     }
 
@@ -238,7 +239,9 @@ def private_shipments_for_customer(full_data, customer_name=None, sender_phone=N
             record = {
                 "guia": shipment.get("id"),
                 "fecha": shipment.get("date"),
-                "estado": shipment.get("status"),
+                # Cada paquete puede llevar su propio estado; si no lo tiene,
+                # hereda el estado global del envío.
+                "estado": customer.get("status") or shipment.get("status"),
             }
             # Solo datos de los paquetes autorizados; nunca teléfonos ni otros clientes.
             for source, target in (
